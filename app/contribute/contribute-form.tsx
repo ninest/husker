@@ -53,12 +53,14 @@ export function ContributeForm({ pageTitle }: ContributeFormProps) {
     const pageTitle = form.getValues("name");
     const content = form.getValues("content");
 
-    if (pageTitle) saveContributeFormState(pageTitle, content);
+    if (pageTitle) {
+      if (content) saveContributeFormState(pageTitle, content);
+      else deleteContributeFormState(pageTitle);
+    }
   }, [form.watch("content")]);
 
   const onSubmit = form.handleSubmit(async (data) => {
     const response = await contributeAction(data);
-    console.log(response);
     if (response.type === "error") {
       const submitUrl = response.submitUrl;
       toast({
@@ -78,7 +80,7 @@ export function ContributeForm({ pageTitle }: ContributeFormProps) {
     }
 
     toast({ title: "Thank you!", description: "We'll take a look at your contribution soon!" });
-    form.reset();
+    form.reset({ name: pageTitle ?? "", content: "", credit: "", images: [] });
     celebrate();
 
     if (data.name) deleteContributeFormState(data.name);
